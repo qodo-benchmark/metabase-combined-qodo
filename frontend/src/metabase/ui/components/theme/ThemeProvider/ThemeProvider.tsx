@@ -151,7 +151,7 @@ const useColorSchemeFromHash = ({
     const onHashChange = () => setHashScheme(getColorSchemeOverride(location));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [enabled]);
+  }, [enabled, hashScheme]);
   return enabled ? hashScheme : null;
 };
 
