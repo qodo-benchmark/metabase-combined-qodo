@@ -33,8 +33,10 @@ export const CollectionInfoSidebar = ({
 
   const handleChangeDescription = useCallback(
     (description: string) => {
+      const trimmed = description.trim();
+      const truncated = trimmed.length > 255 ? trimmed.slice(0, 255) : trimmed;
       onUpdateCollection(collection, {
-        description: description.trim() || null,
+        description: truncated || null,
       });
     },
     [collection, onUpdateCollection],
@@ -59,6 +61,7 @@ export const CollectionInfoSidebar = ({
                 description={description}
                 onChange={handleChangeDescription}
                 canWrite={canWrite}
+                maxLength={255}
               />
             </Stack>
             <PLUGIN_COLLECTION_COMPONENTS.CollectionAuthorityLevelDisplay
