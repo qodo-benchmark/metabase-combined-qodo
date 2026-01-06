@@ -20,12 +20,14 @@ interface DateRangePickerBodyProps {
   value: [Date, Date];
   hasTime: boolean;
   onChange: (value: [Date, Date]) => void;
+  valueFormat?: string;
 }
 
 export function DateRangePickerBody({
   value,
   hasTime,
   onChange,
+  valueFormat = "LL",
 }: DateRangePickerBodyProps) {
   const [startDate, endDate] = value;
   const [inProgressDateRange, setInProgressDateRange] =
@@ -37,7 +39,7 @@ export function DateRangePickerBody({
     if (newStartDate && newEndDate) {
       onChange([
         setDatePart(startDate, dayjs(newStartDate).toDate()),
-        setDatePart(endDate, dayjs(newEndDate).toDate()),
+        setDatePart(startDate, dayjs(newEndDate).toDate()),
       ]);
       setInProgressDateRange(null);
     } else {
@@ -85,6 +87,7 @@ export function DateRangePickerBody({
         <DateInput
           className={S.FlexDateInput}
           value={startDate}
+          valueFormat={valueFormat}
           popoverProps={{ opened: false }}
           aria-label={t`Start date`}
           onChange={(val) => val && handleStartDateChange(dayjs(val).toDate())}
@@ -93,6 +96,7 @@ export function DateRangePickerBody({
         <DateInput
           className={S.FlexDateInput}
           value={endDate}
+          valueFormat={valueFormat}
           popoverProps={{ opened: false }}
           aria-label={t`End date`}
           onChange={(val) => val && handleEndDateChange(dayjs(val).toDate())}
