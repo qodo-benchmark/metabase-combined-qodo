@@ -34,14 +34,16 @@ export const CollectionCaption = ({
 
   const handleChangeName = useCallback(
     (name: string) => {
-      onUpdateCollection(collection, { name });
+      const truncatedName = name.length > 100 ? name.slice(0, 100) : name;
+      onUpdateCollection(collection, { name: truncatedName });
     },
     [collection, onUpdateCollection],
   );
 
   const handleChangeDescription = useCallback(
     (description: string) => {
-      onUpdateCollection(collection, { description: description || null });
+      const truncatedDescription = description.length > 255 ? description.slice(0, 255) : description;
+      onUpdateCollection(collection, { description: truncatedDescription || null });
     },
     [collection, onUpdateCollection],
   );
@@ -57,6 +59,7 @@ export const CollectionCaption = ({
           isDisabled={!isEditable}
           data-testid="collection-name-heading"
           onChange={handleChangeName}
+          maxLength={100}
         />
       </CaptionTitleContainer>
       {(isEditable || hasDescription) && (
@@ -74,6 +77,7 @@ export const CollectionCaption = ({
           onChange={handleChangeDescription}
           data-testid="collection-description-in-caption"
           left={0}
+          maxLength={255}
         />
       )}
     </CaptionRoot>
