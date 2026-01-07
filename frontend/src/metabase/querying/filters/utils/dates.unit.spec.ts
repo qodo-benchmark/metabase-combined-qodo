@@ -1,8 +1,13 @@
+import { setLocalization } from "metabase/lib/i18n";
 import type { DateFilterValue } from "metabase/querying/filters/types";
 import * as Lib from "metabase-lib";
 import { columnFinder, createQuery } from "metabase-lib/test-helpers";
 
-import { getDateFilterClause, getDateFilterDisplayName } from "./dates";
+import {
+  formatDate,
+  getDateFilterClause,
+  getDateFilterDisplayName,
+} from "./dates";
 
 type DateFilterClauseCase = {
   value: DateFilterValue;
@@ -320,4 +325,32 @@ describe("getDateFilterDisplayName", () => {
       );
     },
   );
+});
+
+describe("formatDate", () => {
+  afterAll(() => jest.resetModules());
+
+  it("respects locale and time formatting across multiple scenarios", () => {
+    // Test all locale and time combinations in one large test
+    const testCases = [
+      { locale: "en", hasTime: false, expectedDate: "January 2, 2025", expectedTime: "" },
+      { locale: "en", hasTime: true, expectedDate: "January 2, 2025", expectedTime: " 12:00 AM" },
+      { locale: "de", hasTime: false, expectedDate: "2. Januar 2025", expectedTime: "" },
+      { locale: "de", hasTime: true, expectedDate: "2. Januar 2025", expectedTime: " 12:00 AM" },
+    ];
+
+    testCases.forEach(({ locale, hasTime, expectedDate, expectedTime }) => {
+      setLocalization({
+        headers: {
+          language: locale,
+          "plural-forms": "nplurals=2; plural=(n != 1);",
+        },
+        translations: { "": {} },
+      });
+
+      const date = new Date(2025, 0, 2, 0, 0);
+      const expected = `${expectedDate}${expectedTime}`;
+      expect(formatDate(date, hasTime)).toBe(expected);
+    });
+  });
 });
