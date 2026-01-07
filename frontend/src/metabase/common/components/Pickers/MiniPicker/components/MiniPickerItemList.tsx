@@ -3,6 +3,7 @@ import _ from "underscore";
 
 import {
   skipToken,
+  useGetCollectionQuery,
   useListCollectionItemsQuery,
   useListDatabaseSchemaTablesQuery,
   useListDatabaseSchemasQuery,
@@ -54,6 +55,8 @@ function RootItemList() {
   const { data: databases } = useListDatabasesQuery();
   const { setPath, isHidden, models, shouldShowLibrary } =
     useMiniPickerContext();
+  const { isLoading: isLoadingRootCollection, error: rootCollectionError } =
+    useGetCollectionQuery({ id: "root" });
   const { data: libraryCollection, isLoading } =
     PLUGIN_DATA_STUDIO.useGetResolvedLibraryCollection();
   const enableNestedQueries = useSetting("enable-nested-queries");
@@ -119,7 +122,7 @@ function RootItemList() {
         />
       )) ?? <MiniPickerListLoader />}
       <MiniPickerItem
-        name={t`Our analytics`}
+        name={rootCollectionError ? t`Collections` : t`Our analytics`}
         model="collection"
         isFolder
         onClick={() => {
@@ -127,7 +130,7 @@ function RootItemList() {
             {
               model: "collection",
               id: "root" as any, // cmon typescript, trust me
-              name: t`Our analytics`,
+              name: rootCollectionError ? t`Collections` : t`Our analytics`,
             },
           ]);
         }}
@@ -243,7 +246,7 @@ function CollectionItemList({ parent }: { parent: MiniPickerCollectionItem }) {
     isLoading,
     isFetching,
   } = useListCollectionItemsQuery({
-    id: parent.id === null ? "root" : parent.id,
+    id: parent.id,
   });
 
   if (isLoading || isFetching) {
